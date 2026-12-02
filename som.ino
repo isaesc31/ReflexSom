@@ -1,14 +1,14 @@
 #include <LiquidCrystal.h>
 
-
 LiquidCrystal lcd(8, 9, 4, 5, 6, 7);
 
 //  PINOS 
-const int PINO_BOTAO_PE   = 24;  // push button pressionado
+const int PINO_BOTAO_PE   = 24;  // push button do pé
 const int PINO_BUZZER     = 22;  // buzzer (tiro de partida)
 const int PINO_LED_PRONTO = 23;  // LED
 const int PINO_KEYPAD     = A0;  // botões do shield (leitura analógica)
 
+//  FAIXA DO BOTÃO SELECT 
 const int SELECT_MIN = 600;
 const int SELECT_MAX = 850;
 
@@ -129,7 +129,7 @@ void iniciarTeste() {
 
   //  ESTÍMULO SONORO (TIRO) 
   tone(PINO_BUZZER, 2000, 150);
-  tempoEstimulo = micros();
+  tempoEstimulo = millis();
   digitalWrite(PINO_LED_PRONTO, LOW);
 
   Serial.println("BANG! Cronometrando reacao...");
@@ -140,7 +140,7 @@ void iniciarTeste() {
   // Monitora o botão até o pé sair (HIGH) ou até o timeout
   while (!reagiu && millis() < tempoLimite) {
     if (digitalRead(PINO_BOTAO_PE) == HIGH) {
-      unsigned long tempoAgora = micros();
+      unsigned long tempoAgora = millis();
       reagiu = true;
       mostrarResultado(tempoAgora);
     }
@@ -155,7 +155,7 @@ void iniciarTeste() {
 }
 
 void mostrarResultado(unsigned long tempoAgora) {
-  unsigned long tempoReacaoMs = (tempoAgora - tempoEstimulo) / 1000UL;
+  unsigned long tempoReacaoMs = tempoAgora - tempoEstimulo;
   bool falsaLargada = (tempoReacaoMs < FALSA_LARGADA_MS);
 
   Serial.print("Tempo de reacao: ");
@@ -165,3 +165,4 @@ void mostrarResultado(unsigned long tempoAgora) {
 
   telaResultado(tempoReacaoMs, falsaLargada);
 }
+
